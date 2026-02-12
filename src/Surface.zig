@@ -1159,7 +1159,13 @@ fn selectionScrollTick(self: *Surface) !void {
 
     // If we don't have a left mouse button down then we
     // don't do anything.
-    if (self.mouse.left_click_count == 0) return;
+    if (self.mouse.left_click_count == 0) {
+        self.queueIo(
+            .{ .selection_scroll = false },
+            .unlocked,
+        );
+        return;
+    }
 
     const pos = try self.rt_surface.getCursorPos();
     const pos_vp = self.posToViewport(pos.x, pos.y);
@@ -3320,6 +3326,24 @@ pub fn focusCallback(self: *Surface, focused: bool) !void {
                     }
                 }
             }
+        }
+    }
+
+    // Reset mouse state on focus loss
+    if (!focused) {
+        self.mouse.left_click_count = 0;
+        for (&self.mouse.click_state, 0..) |*state, i| {
+            if (state.* == .press) {
+                const button: input.MouseButton = @enumFromInt(i);
+                _ = self.mouseButtonCallback(.release, button, self.mouse.mods) catch |err| {
+                    log.warn("error releasing mouse button on focus loss err={}", .{err});
+                    false;
+                };
+            }
+        }
+
+        if (self.selection_scroll_active) {
+            self.queueIo(.{ .selection_scroll = false }, .unlocked);
         }
     }
 

@@ -2750,7 +2750,7 @@ pub const Surface = extern struct {
                 button,
                 mods,
             ) catch |err| err: {
-                log.warn("error in key callback err={}", .{err});
+                log.warn("error in mouse callback err={}", .{err});
                 break :err false;
             };
         };
@@ -2803,7 +2803,7 @@ pub const Surface = extern struct {
             button,
             mods,
         ) catch |err| {
-            log.warn("error in key callback err={}", .{err});
+            log.warn("error in mouse callback err={}", .{err});
             return;
         };
 
