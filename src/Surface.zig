@@ -3335,9 +3335,9 @@ pub fn focusCallback(self: *Surface, focused: bool) !void {
         for (&self.mouse.click_state, 0..) |*state, i| {
             if (state.* == .press) {
                 const button: input.MouseButton = @enumFromInt(i);
-                _ = self.mouseButtonCallback(.release, button, self.mouse.mods) catch |err| {
+                _ = self.mouseButtonCallback(.release, button, self.mouse.mods) catch |err| blk: {
                     log.warn("error releasing mouse button on focus loss err={}", .{err});
-                    false;
+                    break :blk false;
                 };
             }
         }
